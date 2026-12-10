@@ -1,0 +1,159 @@
+/* ---------- 1. Colors (taken from the Figma file) ---------- */
+:root{
+  --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#475569; --line:#e2e8f0;
+  --brand:#6366f1; --brand2:#8b5cf6;          /* purple-blue gradient */
+  --free-bg:#d1fae5; --free-text:#065f46;      /* available seat */
+  --taken-bg:#fee2e2; --taken-text:#991b1b;    /* taken seat */
+  --danger:#ef4444;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--line:#334155;--free-bg:#064e3b;--free-text:#a7f3d0;--taken-bg:#7f1d1d;--taken-text:#fecaca}
+}
+:root[data-theme="dark"]{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--line:#334155;--free-bg:#064e3b;--free-text:#a7f3d0;--taken-bg:#7f1d1d;--taken-text:#fecaca}
+
+/* ---------- 2. Layout ---------- */
+/* Animated background: three soft blurred blobs that drift slowly behind everything */
+.bg{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+.bg span{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35;animation:drift 18s ease-in-out infinite alternate}
+.bg span:nth-child(1){width:420px;height:420px;background:var(--brand2);top:-120px;left:-100px}
+.bg span:nth-child(2){width:380px;height:380px;background:var(--brand);bottom:-120px;right:-80px;animation-duration:22s;animation-delay:-6s}
+.bg span:nth-child(3){width:300px;height:300px;background:#22c55e;top:45%;left:55%;opacity:.18;animation-duration:26s;animation-delay:-12s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(60px,40px) scale(1.15)}100%{transform:translate(-40px,80px) scale(.95)}}
+@media (prefers-reduced-motion: reduce){.bg span{animation:none}}   /* no movement for people who turn animations off */
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;min-height:100dvh;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+.app{max-width:760px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+button{touch-action:manipulation}
+.header{position:relative;margin:8px 0 24px}
+.logo{text-align:center;font-weight:800;font-size:1.6rem;color:var(--brand);margin:0;padding:0 52px}
+/* light / dark switch, top right */
+.theme-btn{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1.2rem;cursor:pointer;
+  box-shadow:0 2px 8px rgba(15,23,42,.08);transition:background .2s}
+.theme-btn:hover{background:var(--line)}
+.card{background:var(--card);border-radius:16px;padding:24px;box-shadow:0 4px 20px rgba(15,23,42,.08)}
+.screen{display:none}
+.screen.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:1.4rem;margin:0 0 4px;text-align:center}
+.sub{color:var(--muted);text-align:center;margin:0 0 20px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top h2{flex:1;text-align:center;margin:0;font-size:1.2rem;padding-right:40px}
+.back{border:0;background:var(--bg);color:var(--text);width:40px;height:40px;border-radius:50%;font-size:1.2rem;cursor:pointer}
+.back:hover{background:var(--line)}
+
+/* ---------- 3. Buttons ---------- */
+.btn{display:block;margin:24px auto 0;border:0;border-radius:10px;padding:14px 32px;font-size:1rem;font-weight:700;
+  color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--brand2),var(--brand));transition:transform .15s,box-shadow .15s}
+.btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 16px rgba(99,102,241,.4)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{border:0;background:none;font:inherit;font-weight:700;cursor:pointer;padding:8px}
+.link.danger{color:var(--danger);display:block;margin:20px auto 0;font-size:1.1rem}
+.link.muted{color:var(--muted)}
+
+/* ---------- 4. Forms ---------- */
+.option{display:flex;align-items:center;gap:12px;padding:14px;border:2px solid var(--line);border-radius:12px;margin-bottom:12px;cursor:pointer;font-size:1.05rem}
+.option:has(input:checked){border-color:var(--brand);background:rgba(99,102,241,.07)}
+input[type=radio],input[type=checkbox]{accent-color:var(--brand2);width:20px;height:20px}
+label.field{display:block;color:var(--brand);font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=number],select{width:100%;padding:12px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--card);color:var(--text)}
+input:focus,select:focus{outline:2px solid var(--brand2);border-color:transparent}
+.error{color:var(--danger);font-size:.9rem;min-height:1.2em;margin:4px 0 0}
+input.invalid{border-color:var(--danger)}
+.hidden{display:none}
+/* the group-size box sits in its own padded panel, with space before the next option */
+#groupBox{margin:-4px 0 12px;padding:16px;border-radius:12px;background:var(--bg)}
+#groupBox label.field{margin-top:0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.cols h3{margin:0 0 8px}
+.cols .option{padding:10px 14px}
+/* time picker with up/down buttons */
+.timepick{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 4px}
+.timepick .col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.timepick output{font-size:2.4rem;font-weight:800;font-variant-numeric:tabular-nums;min-width:2.2ch;text-align:center}
+.timepick .colon{font-size:2.4rem;font-weight:800}
+.step{width:60px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--brand);font-size:1.1rem;cursor:pointer}
+.step:hover{background:var(--brand);color:#fff}
+
+/* ---------- 5. Seat map ---------- */
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{border:2px solid var(--line);background:none;color:var(--text);border-radius:999px;padding:6px 18px;font-weight:700;cursor:pointer}
+.tab.active{background:linear-gradient(90deg,var(--brand2),var(--brand));color:#fff;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.seat{aspect-ratio:1;border:0;border-radius:10px;font-size:1rem;font-weight:700;cursor:pointer;transition:transform .15s;
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;font-family:inherit}
+.seat small{font-size:.8rem;min-height:1em}
+.seat .mark{position:absolute;top:3px;right:6px;font-size:.7rem;font-style:normal}
+.seat.free{background:var(--free-bg);color:var(--free-text)}
+.seat.free:hover{transform:scale(1.08);box-shadow:0 4px 12px rgba(6,95,70,.25)}
+.seat.taken{background:var(--taken-bg);color:var(--taken-text);cursor:not-allowed}
+.seat.dim{opacity:.25;cursor:not-allowed}
+.legend{display:flex;flex-wrap:wrap;gap:12px 20px;margin-top:20px;font-weight:600}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dot.free{background:var(--free-bg);border:1px solid var(--free-text)}
+.dot.taken{background:var(--taken-bg);border:1px solid var(--taken-text)}
+.count{color:var(--muted);margin:12px 0 0}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--taken-bg);
+  color:var(--taken-text);border-radius:12px;padding:10px 14px;margin-bottom:16px;font-weight:600}
+.banner.hidden{display:none}
+.banner .link{color:inherit;text-decoration:underline;padding:0}
+.seat.mine{outline:3px solid var(--brand);outline-offset:2px;cursor:pointer}
+.seat.picked{outline:3px solid var(--brand2);outline-offset:2px}
+/* filter chips, empty message, seat details */
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.chip{border:1px solid var(--brand);background:rgba(99,102,241,.08);color:var(--text);border-radius:999px;padding:4px 12px;font:inherit;font-weight:600;cursor:pointer}
+.empty{text-align:center;padding:24px 8px;color:var(--muted)}
+.seatinfo{margin-top:16px;padding:16px;border-radius:12px;background:var(--bg);border:2px solid var(--brand2);text-align:center}
+.seatinfo .btn{margin-top:12px}
+
+/* ---------- 6. Booking / confirmation ---------- */
+.status{color:var(--free-text);font-weight:600;margin:0 0 8px}
+.status .dot{background:#22c55e}
+.timer-box{border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center}
+/* countdown ring: green, then amber, then red */
+.ring{--c:#22c55e;position:relative;width:200px;height:200px;margin:0 auto}
+.ring.warn{--c:#f59e0b}
+.ring.danger{--c:var(--danger)}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring-bg{stroke:var(--line)}
+.ring-fg{stroke:var(--c);stroke-linecap:round;stroke-dasharray:339.3;stroke-dashoffset:0;transition:stroke-dashoffset 1s linear,stroke .3s}
+.timer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:800;color:var(--c);font-variant-numeric:tabular-nums}
+.note{color:var(--muted);margin:12px 0 0}
+.emoji{font-size:2.5rem;text-align:center}
+
+/* ---------- 7. Popup + toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.overlay.show{display:flex}
+.modal{background:var(--card);border-radius:16px;padding:28px;max-width:420px;width:100%;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,120px);
+  background:var(--text);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:600;transition:transform .3s;z-index:30}
+#toast.show{transform:translate(-50%,0)}
+.modal .link{display:block;margin:10px auto 0}
+.modal .link.hidden{display:none}
+.demo{display:flex;justify-content:center;gap:8px;margin-top:24px;color:var(--muted);font-size:.9rem}
+.demo input{width:16px;height:16px}
+
+/* Tablet (iPad portrait) */
+@media (max-width:820px){
+  .grid{gap:10px}
+  .cols{gap:16px}
+}
+/* Phone */
+@media (max-width:560px){
+  .cols{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .card{padding:18px}
+  .btn{width:100%}
+  .timer{font-size:2.4rem}
+  .logo{font-size:1.4rem}
+  h1{font-size:1.25rem}
+}
+/* Very small phones */
+@media (max-width:360px){
+  .app{padding-top:12px}
+  .option{padding:12px;font-size:1rem}
+}
